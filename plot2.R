@@ -1,13 +1,10 @@
-NEI <- readRDS("summarySCC_PM25.rds")
-baltimore <- subset(NEI, fips == "24510")
-balt_totals <- tapply(baltimore$Emissions, baltimore$year, sum, na.rm = TRUE)
+data <- read.table("household_power_consumption.txt", header = TRUE,
+                   sep = ";", na.strings = "?", stringsAsFactors = FALSE)
+data <- subset(data, Date %in% c("1/2/2007", "2/2/2007"))
+data$datetime <- as.POSIXct(strptime(paste(data$Date, data$Time),
+                                     "%d/%m/%Y %H:%M:%S"))
 
-png("plot2.png")
-barplot(
-  balt_totals,
-  names.arg = names(balt_totals),
-  xlab = "Year",
-  ylab = "Total PM2.5 Emissions (Tons)",
-  main = "Baltimore City PM2.5 Emissions (1999–2008)"
-)
+png("plot2.png", width = 480, height = 480)
+plot(data$datetime, data$Global_active_power, type = "l",
+     xlab = "", ylab = "Global Active Power (kilowatts)")
 dev.off()

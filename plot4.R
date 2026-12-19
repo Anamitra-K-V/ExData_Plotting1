@@ -1,24 +1,25 @@
-library(ggplot2)
+data <- read.table("household_power_consumption.txt", header = TRUE,
+                   sep = ";", na.strings = "?", stringsAsFactors = FALSE)
+data <- subset(data, Date %in% c("1/2/2007", "2/2/2007"))
+data$datetime <- as.POSIXct(strptime(paste(data$Date, data$Time),
+                                     "%d/%m/%Y %H:%M:%S"))
 
-NEI <- readRDS("summarySCC_PM25.rds")
-SCC <- readRDS("Source_Classification_Code.rds")
+png("plot4.png", width = 480, height = 480)
+par(mfrow = c(2, 2))
 
-comb_idx <- grepl("comb", SCC$SCC.Level.One, ignore.case = TRUE)
-coal_idx <- grepl("coal", SCC$EI.Sector, ignore.case = TRUE) |
-  grepl("coal", SCC$SCC.Level.Four, ignore.case = TRUE)
-coal_scc <- SCC$SCC[comb_idx & coal_idx]
+plot(data$datetime, data$Global_active_power, type = "l",
+     xlab = "", ylab = "Global Active Power")
 
-coal_nei <- subset(NEI, SCC %in% coal_scc)
-agg <- aggregate(Emissions ~ year, data = coal_nei, FUN = sum, na.rm = TRUE)
+plot(data$datetime, data$Voltage, type = "l",
+     xlab = "datetime", ylab = "Voltage")
 
-png("plot4.png", width = 650, height = 450)
-p <- ggplot(agg, aes(x = factor(year), y = Emissions / 1e5)) +
-  geom_bar(stat = "identity", fill = "steelblue", width = 0.6) +
-  labs(
-    x = "Year",
-    y = "Total PM2.5 Emissions (100,000 Tons)",
-    title = "US Coal Combustion PM2.5 Emissions (1999–2008)"
-  ) +
-  theme_bw()
-print(p)
+plot(data$datetime, data$Sub_metering_1, type = "l",
+     xlab = "", ylab = "Energy sub metering")
+lines(data$datetime, data$Sub_metering_2, col = "red")
+lines(data$datetime, data$Sub_metering_3, col = "blue")
+legend("topright", lty = 1, bty = "n", col = c("black", "red", "blue"),
+       legend = c("Sub_metering_1", "Sub_metering_2", "Sub_metering_3"))
+
+plot(data$datetime, data$Global_reactive_power, type = "l",
+     xlab = "datetime", ylab = "Global_reactive_power")
 dev.off()

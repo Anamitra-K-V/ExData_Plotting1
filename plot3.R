@@ -1,19 +1,14 @@
-library(ggplot2)
+data <- read.table("household_power_consumption.txt", header = TRUE,
+                   sep = ";", na.strings = "?", stringsAsFactors = FALSE)
+data <- subset(data, Date %in% c("1/2/2007", "2/2/2007"))
+data$datetime <- as.POSIXct(strptime(paste(data$Date, data$Time),
+                                     "%d/%m/%Y %H:%M:%S"))
 
-NEI <- readRDS("summarySCC_PM25.rds")
-baltimore <- subset(NEI, fips == "24510")
-agg <- aggregate(Emissions ~ year + type, data = baltimore, FUN = sum, na.rm = TRUE)
-
-png("plot3.png", width = 700, height = 500)
-p <- ggplot(agg, aes(x = factor(year), y = Emissions, fill = type)) +
-  geom_bar(stat = "identity") +
-  facet_wrap(~ type, scales = "free_y") +
-  labs(
-    x = "Year",
-    y = "Total PM2.5 Emissions (Tons)",
-    title = "Baltimore City PM2.5 Emissions by Source Type (1999–2008)"
-  ) +
-  theme_bw() +
-  theme(legend.position = "none")
-print(p)
+png("plot3.png", width = 480, height = 480)
+plot(data$datetime, data$Sub_metering_1, type = "l",
+     xlab = "", ylab = "Energy sub metering")
+lines(data$datetime, data$Sub_metering_2, col = "red")
+lines(data$datetime, data$Sub_metering_3, col = "blue")
+legend("topright", lty = 1, col = c("black", "red", "blue"),
+       legend = c("Sub_metering_1", "Sub_metering_2", "Sub_metering_3"))
 dev.off()
